@@ -8,7 +8,9 @@ The Sony A6000 in Aperture mode can't set a minimum shutter value (Min.SS). This
 *Removing the mod, simply toggling it off via the app menu, or uninstalling the app restores stock 
 camera behavior.*
 
-***DISCLAIMER: I just gave direction, AI did all the code. Everything was tested on my A6000 as a POC, requires some further testing for unforseen edge cases.***
+***DISCLAIMER: I just gave direction, AI did all the code.***
+
+*NOTE: Everything was tested on my A6000 and works perfectly fine, but I haven't tested on other A6000 units so I'm not sure if there's PAL/NTSC or region-specific differences that might cause issues with the kernel modules.*
 
 <p align="center">
   <img width="640" height="480" alt="app" src="https://github.com/user-attachments/assets/e6782075-4fe8-46bc-aa81-c295969a45f7" />
@@ -65,6 +67,22 @@ Feature only works in Aperture (`A`) mode and with `ISO AUTO` (with a manual ran
     - *Follows your setting in `MENU` > gear icon (tab 2) > page 6 > `Dial/Wheel Setup`.*
 - **`Min.SS <speed>`** appears above the shutter speed on the HUD. If live shutter speed drops slower than your target (e.g. ISO hits your max ISO limit), the label turns **yellow and blinks** (staying steady yellow while actively scrolling so you can read the values cleanly).
 - Your active Min.SS setting is saved automatically ~1 s after you stop dialing and restored across battery pulls when AutoStart is ON.
+
+# Implementation details
+Nothing in the camera's read-only firmware partitions is ever modified or reflashed, all camera behavior changes are applied dynamically in RAM at runtime across the A6000's three cooperating environments:
+
+1. **Auto Exposure logic (`iso_min_ss.ko` — loadable Linux kernel module):**
+   - Loaded dynamically into the A6000's Linux `3.0.27` kernel at runtime.
+   - Verifies exact v3.21 memory signatures and atomically patches `av-cam.bin` (the bare-metal camera RTOS running in shared physical RAM) using `stop_machine()` and an ARMv7 cache flush, hooking the AE minimum-shutter-speed lookup (`GetMinSS`).
+   - In Still `A` mode + `ISO AUTO`, it enforces either your chosen fixed shutter speed or focal-length-relative preset (`SLW-`..`FST+`, reading the lens's live 35mm-equivalent focal length). Unloading atomically restores the exact stock bytes.
+2. **Native HUD & controls (`gui_patch` — `ptrace` RAM injector):**
+   - Attaches to Sony's live native UI process (`im.elf`), verifies stock `/usr/lib/viewUnified2.so` signatures, and writes a small Thumb-2 payload into an unused code cave in process memory (copy-on-write, zero disk writes).
+   - Hooks the shutter-speed widget to render the native `Min.SS <speed>` label (turning yellow and blinking if live shutter speed drops below the Min.SS target) and hooks camera key/dial input for the `>= 0.4s` ISO long-press toggle and secondary dial/wheel adjustment, communicating with `iso_min_ss.ko` through `/sys/module/iso_min_ss/parameters/ui`.
+3. **Persistence & AutoStart (`A6000-MinSS.apk` — Android 2.3.7 companion app):**
+   - Bundles the kernel module, GUI patcher, and shell scripts inside a standard PlayMemories Camera App and invokes them as native Linux `root` via Sony's `bootin.elf` UIPC interface (`libosal_uipc.so`).
+   - Normal power switch OFF/ON uses Suspend-to-RAM, so the RAM patches stay loaded automatically. After a battery pull (hibernation/WBI resume) or cold boot, `BootReceiver` triggers on Sony's boot/package-sync broadcast to re-apply both RAM patches and restore your last saved Min.SS setting (with a 3-second boot-loop guard).
+
+For exact reverse-engineered memory addresses, struct layouts, and ABI details, see [`docs/REVERSE_ENGINEERING.md`](docs/REVERSE_ENGINEERING.md).
 
 # Project directory & development
 ```
