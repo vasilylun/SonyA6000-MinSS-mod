@@ -1,15 +1,17 @@
 # A6000 Min.SS implementation
 <p align="center">
-  <img width="233" height="77" alt="1" src="https://github.com/user-attachments/assets/103cbeb5-110b-4266-a788-662743e980f4" />
+  <img width="233" height="77" alt="1" src="https://github.com/user-attachments/assets/d467fb0b-54ee-4d2c-a9bc-8955761a4e8d" />
+
 </p>
 The Sony A6000 in Aperture mode can't set a minimum shutter value (Min.SS). This feature is officially available only on A6300 and onwards models only. This project uses AI to provide a Min.SS implementation for the **Sony A6000 (ILCE-6000) running official latest firmware v3.21**, older/different firmware versions have NOT been tested.
 
-*Removing the mod, simply toggling it off via the app menu, or uninstalling the app restores stock camera behavior.*
+*Removing the mod, simply toggling it off via the app menu, or uninstalling the app restores stock 
+camera behavior.*
 
 ***DISCLAIMER: I just gave direction, AI did all the code. Everything was tested on my A6000 as a POC, requires some further testing for unforseen edge cases.***
 
 <p align="center">
-  <img width="640" height="480" alt="app" src="https://github.com/user-attachments/assets/58b78b9a-16e7-4927-bdc3-dd342e8a1416" />
+  <img width="640" height="480" alt="app" src="https://github.com/user-attachments/assets/e6782075-4fe8-46bc-aa81-c295969a45f7" />
 </p>
 
 # Installation (2 ways)
