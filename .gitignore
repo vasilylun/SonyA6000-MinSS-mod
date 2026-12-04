@@ -1,0 +1,10 @@
+firmware
+firmware/extracted
+firmware/original
+firmware/unpacked
+fwtool
+src/apk/.build
+src/apk/*.keystore
+__pycache__/
+*.pyc
+screenshots/

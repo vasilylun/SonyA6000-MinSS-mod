@@ -1,0 +1,79 @@
+# A6000 Min.SS implementation
+<p align="center">
+  <img width="233" height="77" alt="1" src="https://github.com/user-attachments/assets/103cbeb5-110b-4266-a788-662743e980f4" />
+</p>
+The Sony A6000 in Aperture mode can't set a minimum shutter value (Min.SS). This feature is officially available only on A6300 and onwards models only. This project uses AI to provide a Min.SS implementation for the **Sony A6000 (ILCE-6000) running official latest firmware v3.21**, older/different firmware versions have NOT been tested.
+
+*Removing the mod, simply toggling it off via the app menu, or uninstalling the app restores stock camera behavior.*
+
+***DISCLAIMER: I just gave direction, AI did all the code. Everything was tested on my A6000 as a POC, requires some further testing for unforseen edge cases.***
+
+<p align="center">
+  <img width="640" height="480" alt="app" src="https://github.com/user-attachments/assets/58b78b9a-16e7-4927-bdc3-dd342e8a1416" />
+</p>
+
+# Installation (2 ways)
+
+## 1. Using PMCA-RE (Over USB)
+1. Run [(Sony PMCA-RE)](https://github.com/ma1co/Sony-PMCA-RE) on your PC. Follow the repo's instruction for installation.
+2. Plug the camera to the computer, make sure the app recognizes the camera.
+3. In the [(Sony PMCA-RE)](https://github.com/ma1co/Sony-PMCA-RE) GUI select the "A6000-MinSS.apk" and install it.
+    - Go to "Install app" tab
+    - Choose "Select an apk"
+    - Click "Open apk..." button, choose the "A6000-MinSS.apk" file
+    - Click "Install selected app"
+
+## 2. Using ADB (Over Wi-Fi)
+1. Run [(Sony PMCA-RE)](https://github.com/ma1co/Sony-PMCA-RE) on your PC. Follow the repo's instruction for installation.
+2. Plug the camera to the computer, make sure the app recognizes the camera.
+3. In the [(Sony PMCA-RE)](https://github.com/ma1co/Sony-PMCA-RE) GUI in the "Install App" tab choose the "OpenMemories: Tweak" option from the dropdown and click install.
+4. Make sure you have `adb` installed on your pc, otherwise install it from android tools
+5. Open the OpenMemories app on the camera. Turn on ADB, and connect to the same Wi-Fi network of your PC.
+6. Install via ADB
+    - `adb connect <IP_OF_A6000>:5555`
+    - `adb install -r patch/A6000-MinSS.apk`
+
+## After app installation
+- Open the "A6000 Min.SS" app and turn on:
+    - "Apply Min.SS mod" - *loads the logic and GUI modules*
+    - "AutoStart: ON" - *so that the mod and your last Min.SS setting persist across battery pulls and power off/on*
+
+## Updating
+- Install the new `A6000-MinSS.apk` directly over the old one (via PMCA-RE or `adb install -r patch/A6000-MinSS.apk`), then either open the app → **Turn off Min.SS mod** → **Apply Min.SS mod**, or do one battery pull.
+
+## Uninstalling
+- On camera (no PC needed):
+    1. Open **A6000 Min.SS** and press **Turn off Min.SS mod** (or pull the battery once after uninstalling).
+    2. Go to `MENU` → **Application** (tab 4) → **Application List** → **Application Management** → **Manage and Remove** → **A6000 Min.SS** → **Uninstall**.
+- Via ADB:
+    - Press **Turn off Min.SS mod** in the app (or pull the battery once after), then run:
+        - `adb connect <IP_OF_A6000>:5555`
+        - `adb uninstall com.a6000.minss`
+- *Optional config cleanup:* Uninstalling removes the app and all extracted binaries automatically. Only a tiny inert settings folder (`/android/data/local/mods/`) remains; if you want to remove that too, run `rm -rf /android/data/local/mods` over telnet.
+
+# Usage
+Feature only works in Aperture (`A`) mode and with `ISO AUTO` (with a manual range set, e.g. `100-6400`).
+- Hold the **ISO** key (right D-pad) for `>= 0.4s` to toggle Min.SS on/off (a short press still opens the normal ISO menu).
+- Turn the secondary dial/wheel to adjust Min.SS across focal-length-relative presets (`SLW-`, `SLOW`, `STD`, `FAST`, `FST+`) and fixed speeds (`30"` .. `1/4000`); the primary dial stays Aperture.
+    - *Follows your setting in `MENU` > gear icon (tab 2) > page 6 > `Dial/Wheel Setup`.*
+- **`Min.SS <speed>`** appears above the shutter speed on the HUD. If live shutter speed drops slower than your target (e.g. ISO hits your max ISO limit), the label turns **yellow and blinks** (staying steady yellow while actively scrolling so you can read the values cleanly).
+- Your active Min.SS setting is saved automatically ~1 s after you stop dialing and restored across battery pulls when AutoStart is ON.
+
+# Project directory & development
+```
+├── analysis/            # AI-made reverse-engineering scripts and firmware disassemblies
+├── docs/                # AI-made reverse-engineering reference for LLM context (offsets, ABI, boot/WBI)
+├── extras/              # Extras and helpers, backups of .apks found online, random stuff
+│   ├── apks/            # Backup copy of OpenMemories-Tweak APK
+│   └── screenshots/     # Scripts and instructions for capturing A6000 HUD and Android app screenshots
+├── patch/               # Ready-to-deploy camera files (A6000-MinSS.apk, iso_min_ss.ko, gui_patch, helper scripts)
+├── src/                 # Source code, build scripts, and offline verifiers (`sh src/build_all.sh`)
+│   ├── ae/              # ARMv7 kernel module hooking av-cam.bin Auto Exposure (Min.SS logic)
+│   ├── apk/             # Android 2.3.7 companion app, native bootin IPC bridge, and autorun loader
+│   └── gui/             # Thumb-2 ptrace injector for viewUnified2.so (HUD label + ISO/dial controls)
+├── AGENTS.md            # Repository rules and architecture context for AI coding agents
+└── DEBUGGING.md         # Telnet / manual deployment & diagnostic notes
+```
+
+I went the full-AI route, so I recommend using a large context window AI to do most things...
+In my workflow I git cloned fwtool in `./fwtool` (from official github repo) in the root of the folder and got the A6000 firmware (easy to find online), then put it in `./firmware/original` so the AI + fwtool can extract and unpack it.
