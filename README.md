@@ -44,7 +44,9 @@ You can get the file from the releases tab here on Github, from the `/patch` dir
     - "AutoStart: ON" - *so that the mod and your last Min.SS setting persist across battery pulls and power off/on*
 
 ## Updating
-- Install the new `A6000-MinSS.apk` directly over the old one (via PMCA-RE or `adb install -r patch/A6000-MinSS.apk`), then either open the app → **Turn off Min.SS mod** → **Apply Min.SS mod**, or do one battery pull.
+- Install the new `A6000-MinSS.apk` directly over the old one (via PMCA-RE or `adb install -r patch/A6000-MinSS.apk`), then either:
+  - open the app → **Turn off Min.SS mod** → **Apply Min.SS mod** (toggle it off/on so it loads the new module).
+  - or set `AutoStart: OFF` and pull the battery out.
 
 ## Uninstalling
 - On camera (no PC needed):
