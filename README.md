@@ -15,6 +15,9 @@ camera behavior.*
 </p>
 
 # Installation (2 ways)
+**TLDR;** Install "A6000-MinSS.apk", open the app, toggle on the feature.
+
+You can get the file from the releases tab here on Github, from the `/patch` dir inside the repo, or you can try building it yourself.
 
 ## 1. Using PMCA-RE (Over USB)
 1. Run [(Sony PMCA-RE)](https://github.com/ma1co/Sony-PMCA-RE) on your PC. Follow the repo's instruction for installation.
