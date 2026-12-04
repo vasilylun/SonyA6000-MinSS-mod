@@ -84,3 +84,9 @@ Feature only works in Aperture (`A`) mode and with `ISO AUTO` (with a manual ran
 
 I went the full-AI route, so I recommend using a large context window AI to do most things...
 In my workflow I git cloned fwtool in `./fwtool` (from official github repo) in the root of the folder and got the A6000 firmware (easy to find online), then put it in `./firmware/original` so the AI + fwtool can extract and unpack it.
+
+# Credits
+- [ma1co/fwtool.py](https://github.com/ma1co/fwtool.py) — firmware decryption and extraction tool used to unpack the official Sony A6000 v3.21 firmware (`vmlinux.bin`, `av-cam.bin`, `viewUnified2.so`, and Android runtime files) for analysis and offline verification.
+- [ma1co/Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) — USB app installer used to sideload custom APKs onto Sony cameras.
+- [ma1co/OpenMemories-Tweak](https://github.com/ma1co/OpenMemories-Tweak) — used for ADB/telnet access during live hardware testing, and as reference for Sony's `bootin.elf` UIPC (`libosal_uipc.so`) root shell mechanism and Android 2.3.7 PlayMemories Camera App packaging/signing.
+
